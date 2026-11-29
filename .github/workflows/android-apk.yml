@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p dist/lib/arm64-v8a
           
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" link -o dist-unsigned.apk --manifest app/src/main/AndroidManifest.xml -I "$ANDROID_HOME/platforms/android-35/android.jar" --min-sdk-version 23 --target-sdk-version 28 --version-code 5 --version-name 0.5.0
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" link -o dist-unsigned.apk --manifest app/src/main/AndroidManifest.xml -I "$ANDROID_HOME/platforms/android-35/android.jar" --min-sdk-version 23 --target-sdk-version 28 --version-code 6 --version-name 0.6.0
           (cd dist && zip -q -r ../dist-unsigned.apk lib)
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 dist-unsigned.apk dist-aligned.apk
           keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Android,C=US'
@@ -73,11 +73,8 @@ jobs:
             dist/hud-preview.png
           if-no-files-found: error
       - name: Publish APK download
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: apk-latest
-          name: Modela3D C++ - APK reciente
-          body: Aplicación nativa C++ / OpenGL ES. HUD y controles táctiles actualizados; arranque verificado en emulador Android.
-          files: dist/Modela3D.apk
-          overwrite_files: true
-          make_latest: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete-asset apk-latest Modela3D.apk --yes --repo blopex67-cloud/Modela3D-Cpp || true
+          gh release upload apk-latest dist/Modela3D.apk --clobber --repo blopex67-cloud/Modela3D-Cpp
