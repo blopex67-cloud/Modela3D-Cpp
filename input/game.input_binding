@@ -1,0 +1,4 @@
+touch_triggers {
+  input: TOUCH
+  action: "touch"
+}
