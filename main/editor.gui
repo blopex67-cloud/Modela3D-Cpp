@@ -1,0 +1,9 @@
+script: "/main/editor.gui_script"
+fonts {
+  name: "default"
+  font: "/builtins/fonts/default.font"
+}
+materials {
+  name: "default"
+  material: "/builtins/materials/gui.material"
+}
