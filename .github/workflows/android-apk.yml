@@ -41,20 +41,28 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out dist/Modela3D.apk dist-aligned.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/Modela3D.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging dist/Modela3D.apk | head -20
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
       - name: Verify APK launches in Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
-          target: google_apis
+          api-level: 30
+          target: default
           arch: x86_64
           profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
           script: |
+            set -e
             adb install -r dist/Modela3D.apk
             adb shell am force-stop com.blopex.modela3d || true
             adb shell am start -n com.blopex.modela3d/android.app.NativeActivity
             sleep 8
             adb logcat -d -s AndroidRuntime:E DEBUG:E Modela3D:E
-            adb shell pidof com.blopex.modela3d
+            test -n "$(adb shell pidof com.blopex.modela3d)" || (adb logcat -d -s AndroidRuntime:E DEBUG:E; exit 1)
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
