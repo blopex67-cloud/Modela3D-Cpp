@@ -2,15 +2,15 @@
 title = Modela3D Lua
 version = 0.1.0
 [bootstrap]
-main_collection = /main/main.collection
+main_collection = /main/main.collectionc
 [display]
 width = 1280
 height = 720
 high_dpi = 1
 [render]
-path = /builtins/render/default.render
+path = /builtins/render/default.renderc
 [input]
-game_binding = /input/game.input_binding
+game_binding = /input/game.input_bindingc
 [android]
 package = com.blopex.modela3dlua
 version_code = 1
