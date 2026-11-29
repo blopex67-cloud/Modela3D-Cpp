@@ -22,14 +22,18 @@ jobs:
           packages: ''
       - name: Install Android NDK and tools
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
-      - name: Compile native C++ renderer
+      - name: Compile native C++ renderer for Android devices and emulator
         run: |
-          cmake -S app/src/main/cpp -B build/cmake -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.2.12479018/build/cmake/android.toolchain.cmake" -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-23 -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release
-          cmake --build build/cmake --config Release --parallel 2
+          for ABI in arm64-v8a x86_64; do
+            cmake -S app/src/main/cpp -B build/$ABI -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.2.12479018/build/cmake/android.toolchain.cmake" -DANDROID_ABI=$ABI -DANDROID_PLATFORM=android-23 -DANDROID_STL=c++_static -DCMAKE_BUILD_TYPE=Release
+            cmake --build build/$ABI --config Release --parallel 2
+            mkdir -p dist/lib/$ABI
+            cp build/$ABI/libmodela3d.so dist/lib/$ABI/
+          done
       - name: Package and sign APK
         run: |
           mkdir -p dist/lib/arm64-v8a
-          cp build/cmake/libmodela3d.so dist/lib/arm64-v8a/
+          
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" link -o dist-unsigned.apk --manifest app/src/main/AndroidManifest.xml -I "$ANDROID_HOME/platforms/android-35/android.jar" --min-sdk-version 23 --target-sdk-version 28 --version-code 2 --version-name 0.2.0
           (cd dist && zip -q -r ../dist-unsigned.apk lib)
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 dist-unsigned.apk dist-aligned.apk
@@ -37,6 +41,20 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out dist/Modela3D.apk dist-aligned.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/Modela3D.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging dist/Modela3D.apk | head -20
+      - name: Verify APK launches in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            adb install -r dist/Modela3D.apk
+            adb shell am force-stop com.blopex.modela3d || true
+            adb shell am start -n com.blopex.modela3d/android.app.NativeActivity
+            sleep 8
+            adb logcat -d -s AndroidRuntime:E DEBUG:E Modela3D:E
+            adb shell pidof com.blopex.modela3d
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
