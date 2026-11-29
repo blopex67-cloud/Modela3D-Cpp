@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p dist/lib/arm64-v8a
           
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" link -o dist-unsigned.apk --manifest app/src/main/AndroidManifest.xml -I "$ANDROID_HOME/platforms/android-35/android.jar" --min-sdk-version 23 --target-sdk-version 28 --version-code 10 --version-name 1.0.0
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" link -o dist-unsigned.apk --manifest app/src/main/AndroidManifest.xml -I "$ANDROID_HOME/platforms/android-35/android.jar" --min-sdk-version 23 --target-sdk-version 28 --version-code 11 --version-name 1.1.0
           mkdir -p build/classes dist/dex
           javac -source 8 -target 8 -classpath "$ANDROID_HOME/platforms/android-35/android.jar" -d build/classes app/src/main/java/com/blopex/modela3d/MainActivity.java
           "$ANDROID_HOME/build-tools/35.0.0/d8" --lib "$ANDROID_HOME/platforms/android-35/android.jar" --output dist/dex build/classes/com/blopex/modela3d/MainActivity.class
@@ -65,8 +65,9 @@ jobs:
             adb shell am force-stop com.blopex.modela3d || true
             adb shell am start -n com.blopex.modela3d/com.blopex.modela3d.MainActivity
             sleep 4
-            adb shell input tap 250 500
-            adb shell input swipe 700 520 1250 620 450
+            adb shell input tap 200 510
+            adb shell input swipe 900 520 1300 560 450
+            adb shell input tap 1150 500
             sleep 3
             adb logcat -d -s AndroidRuntime:E DEBUG:E Modela3D:E
             test -n "$(adb shell pidof com.blopex.modela3d)" || (adb logcat -d -s AndroidRuntime:E DEBUG:E; exit 1)
