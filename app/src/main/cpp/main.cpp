@@ -126,7 +126,26 @@ static float gizmoDistance(App*a,float x,float y,int i){
     return best;
 }
 static void saveScene(App*a){const char*dir=a->app->activity->internalDataPath;std::string p=std::string(dir)+"/scene.dat";FILE*f=fopen(p.c_str(),"w");if(!f)return;fprintf(f,"%zu %d %d %f %f %f\n",a->objects.size(),a->selected,a->mode,a->yaw,a->pitch,a->dist);for(auto&o:a->objects)fprintf(f,"%d %f %f %f %f %f %f %f %f %f %f %f %f %f\n",o.kind,o.pos.x,o.pos.y,o.pos.z,o.rot.x,o.rot.y,o.rot.z,o.scale.x,o.scale.y,o.scale.z,o.color.x,o.color.y,o.color.z,o.color.w);fclose(f);}
-static void loadScene(App*a){const char*dir=a->app->activity->internalDataPath;std::string p=std::string(dir)+"/scene.dat";FILE*f=fopen(p.c_str(),"r");if(!f)return;size_t count=0;int sel,mode;if(fscanf(f,"%zu %d %d %f %f %f",&count,&sel,&mode,&a->yaw,&a->pitch,&a->dist)!=6){fclose(f);return;}std::vector<Object>loaded;for(size_t i=0;i<count&&i<100;i++){Object o;if(fscanf(f,"%d %f %f %f %f %f %f %f %f %f %f %f %f %f",&o.kind,&o.pos.x,&o.pos.y,&o.pos.z,&o.rot.x,&o.rot.y,&o.rot.z,&o.scale.x,&o.scale.y,&o.scale.z,&o.color.x,&o.color.y,&o.color.z,&o.color.w)!=14)break;o.mesh=o.kind==0?cubeMesh():o.kind==1?sphereMesh():cylinderMesh();loaded.push_back(o);}fclose(f);if(!loaded.empty()){a->objects=std::move(loaded);a->selected=std::clamp(sel,0,int(a->objects.size())-1);a->mode=std::clamp(mode,0,2);a->tool=a->mode+1;}}
+static void loadScene(App*a){
+    const char*dir=a->app->activity->internalDataPath;std::string p=std::string(dir)+"/scene.dat";FILE*f=fopen(p.c_str(),"r");if(!f)return;
+    size_t count=0;int sel=0,mode=0;if(fscanf(f,"%zu %d %d %f %f %f",&count,&sel,&mode,&a->yaw,&a->pitch,&a->dist)!=6){fclose(f);return;}
+    char line[2048];fgets(line,sizeof(line),f);std::vector<Object>loaded;
+    for(size_t i=0;i<count&&i<100;i++){
+        if(!fgets(line,sizeof(line),f))break;Object o;
+        int n=sscanf(line,"%d %f %f %f %f %f %f %f %f %f %f %f %f %f",&o.kind,&o.pos.x,&o.pos.y,&o.pos.z,&o.rot.x,&o.rot.y,&o.rot.z,&o.scale.x,&o.scale.y,&o.scale.z,&o.color.x,&o.color.y,&o.color.z,&o.color.w);
+        if(n<13)continue;if(n==13)o.color.w=1.f;
+        o.mesh=o.kind==0?cubeMesh():o.kind==1?sphereMesh():cylinderMesh();loaded.push_back(o);
+    }
+    fclose(f);if(loaded.empty())return;
+    // Migrate close-spaced objects created by the old 0.2 editor, which offset each new mesh by only 0.18 units.
+    bool migrated=false;
+    for(size_t i=1;i<loaded.size();i++){
+        bool overlap=false;for(size_t j=0;j<i;j++){V3 d=sub(loaded[i].pos,loaded[j].pos);if(dot(d,d)<.36f){overlap=true;break;}}
+        if(!overlap)continue;V3 original=loaded[i].pos;const float offsets[]={2.2f,-2.2f,4.4f,-4.4f,6.6f,-6.6f,8.8f,-8.8f};
+        for(float off:offsets){V3 candidate=original;candidate.x+=off;bool clear=true;for(size_t j=0;j<i;j++){V3 d=sub(candidate,loaded[j].pos);if(dot(d,d)<3.24f){clear=false;break;}}if(clear){loaded[i].pos=candidate;migrated=true;break;}}
+    }
+    a->objects=std::move(loaded);a->selected=std::clamp(sel,0,int(a->objects.size())-1);a->mode=std::clamp(mode,0,2);a->tool=a->mode+1;if(migrated)saveScene(a);
+}
 static void addObject(App*a,int kind){Object o;o.kind=kind;o.mesh=kind==0?cubeMesh():kind==1?sphereMesh():cylinderMesh();static V4 colors[]={{.72f,.78f,.86f,1},{.96f,.52f,.25f,1},{.38f,.78f,.58f,1},{.68f,.48f,.92f,1},{.95f,.78f,.30f,1}};o.color=colors[a->objects.size()%5];if(!a->objects.empty())o.pos=a->objects[a->selected].pos;o.pos.x+=(a->objects.size()%2?2.1f:-2.1f);a->objects.push_back(o);a->selected=int(a->objects.size())-1;}
 static float distanceToSegment(float x,float y,int i){float dx=endX[i]-axisX[i],dy=endY[i]-axisY[i],den=dx*dx+dy*dy,t=den>0?std::clamp(((x-axisX[i])*dx+(y-axisY[i])*dy)/den,0.f,1.f):0.f;return std::hypot(x-axisX[i]-t*dx,y-axisY[i]-t*dy);}
 static int32_t input(android_app*app,AInputEvent*event){
