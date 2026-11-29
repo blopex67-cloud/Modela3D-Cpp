@@ -1,11 +1,12 @@
-# Modela3D Lua
+# Modela3D C++
 
-Editor 3D móvil en Lua con Defold. Incluye cubo, esfera y cilindro con superficies sombreadas, vista panorámica en pantalla completa, órbita táctil, gizmo de mover/girar/escalar por ejes, paneles con etiquetas y guardado local de escena.
+Editor 3D Android nativo escrito en C++ con Android NDK y OpenGL ES 3. No usa Lua ni un runtime de motor externo.
 
-## APK Android
+- Interfaz panorámica inmersiva.
+- Cubo, esfera UV y cilindro con mallas trianguladas, normales y sombreado por luz.
+- Cámara orbital táctil.
+- Gizmos RGB arrastrables para mover, girar o escalar cada objeto por eje.
+- Paneles y etiquetas diseñados para móvil; guardado/carga local de la escena.
+- APK debug arm64 y armeabi-v7a generado desde GitHub Actions.
 
-El workflow de GitHub Actions compila un APK debug arm64 al actualizar `main` y actualiza la descarga de la versión `apk-latest`.
-
-## Alcance y validación
-
-La geometría visible es un renderizado facetado de primitivas; todavía no importa ni exporta formatos 3D ni permite editar vértices individuales. La compilación de la APK no sustituye una prueba táctil/visual en un teléfono físico. La escena se guarda en el almacenamiento local de la app.
+Build: GitHub Actions workflow `Android C++ APK`.
