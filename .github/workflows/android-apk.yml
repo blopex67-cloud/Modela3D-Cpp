@@ -63,7 +63,7 @@ jobs:
             set -e
             adb install -r dist/Modela3D.apk
             adb shell am force-stop com.blopex.modela3d || true
-            adb shell am start -n com.blopex.modela3d/android.app.NativeActivity
+            adb shell am start -n com.blopex.modela3d/com.blopex.modela3d.MainActivity
             sleep 8
             adb logcat -d -s AndroidRuntime:E DEBUG:E Modela3D:E
             test -n "$(adb shell pidof com.blopex.modela3d)" || (adb logcat -d -s AndroidRuntime:E DEBUG:E; exit 1)
