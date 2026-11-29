@@ -1,4 +1,4 @@
-touch_triggers {
-  input: TOUCH
+touch_trigger {
+  input: TOUCH_MULTI
   action: "touch"
 }
