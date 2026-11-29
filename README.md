@@ -1,11 +1,11 @@
 # Modela3D Lua
 
-Editor 3D móvil hecho en Lua con Defold. Prototipo inicial de modelado por primitivas: cubo, esfera y cilindro en vista alámbrica; órbita táctil; selección; mover, girar y escalar por ejes; guardado local de escena.
+Editor 3D móvil en Lua con Defold. Incluye cubo, esfera y cilindro con superficies sombreadas, vista panorámica en pantalla completa, órbita táctil, gizmo de mover/girar/escalar por ejes, paneles con etiquetas y guardado local de escena.
 
 ## APK Android
 
-El workflow de GitHub Actions compila un APK debug arm64 al actualizar `main`. Se publica como asset de la versión `apk-latest`.
+El workflow de GitHub Actions compila un APK debug arm64 al actualizar `main` y actualiza la descarga de la versión `apk-latest`.
 
-## Alcance actual
+## Alcance y validación
 
-Es un primer MVP de editor alámbrico: todavía no importa/exporta formatos 3D, no edita vértices individuales y no se ha validado en un teléfono físico. La escena se guarda en el almacenamiento local de la app.
+La geometría visible es un renderizado facetado de primitivas; todavía no importa ni exporta formatos 3D ni permite editar vértices individuales. La compilación de la APK no sustituye una prueba táctil/visual en un teléfono físico. La escena se guarda en el almacenamiento local de la app.
