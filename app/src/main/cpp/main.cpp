@@ -91,31 +91,37 @@ static void drawGizmo(App*a){
 static const char* objectKindName(int kind){return kind==0?"CUBO":kind==1?"ESFERA":"CILINDRO";}
 static void drawUI(App*a){
     uiVerts.clear();textVerts.clear();glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
-    uiRect(a,0,0,1000,440,{.028f,.038f,.052f,1});uiRect(a,0,0,1000,43,{.045f,.065f,.09f,1});
-    drawText(a,14,13,"MODELA 3D",1.5f,{.24f,.86f,1,1});
-    drawText(a,345,16,"VISOR 3D  |  UN DEDO: ORBITAR  |  DOS DEDOS: ZOOM",.95f,{.75f,.82f,.9f,1});
-    uiRect(a,6,49,156,320,{.055f,.073f,.098f,1});drawText(a,15,58,"HERRAMIENTAS",.9f,{.24f,.86f,1,1});
-    const char* tools[]={"SELECCIONAR","MOVER","GIRAR","ESCALAR","+ CUBO","+ ESFERA","+ CILINDRO","GUARDAR","ELIMINAR"};
-    int active=a->tool;
-    for(int i=0;i<9;i++)button(a,10,79+i*32,148,29,tools[i],i==active);
-    uiRect(a,836,49,158,320,{.055f,.073f,.098f,1});drawText(a,846,58,"INSPECTOR",1.15f,{.24f,.86f,1,1});
+    // Keep the 3D viewport visible; overlays float above the scene instead of painting over it.
+    for(int gx=168;gx<832;gx+=42)uiRect(a,gx,48,1,327,{.24f,.33f,.43f,.12f});
+    for(int gy=60;gy<376;gy+=42)uiRect(a,162,gy,674,1,{.24f,.33f,.43f,.12f});
+    uiRect(a,0,0,1000,42,{.025f,.035f,.05f,.76f});
+    drawText(a,15,13,"MODELA 3D",1.15f,{.28f,.88f,1,1});
+    button(a,350,5,126,31,"OBJECT MODE",true);button(a,483,5,98,31,"SELECT");button(a,587,5,88,31,"LOCAL");button(a,681,5,120,31,"HIERARCHY");
+    // Tool shelf on the left, with every action directly available.
+    uiRect(a,6,48,156,322,{.035f,.05f,.07f,.78f});drawText(a,14,57,"HERRAMIENTAS",.75f,{.28f,.88f,1,1});
+    const char* tools[]={"SELECCIONAR","MOVER","GIRAR","ESCALAR","+ CUBO","+ ESFERA","+ CILINDRO","GUARDAR","ELIMINAR"};int active=a->tool;
+    for(int i=0;i<9;i++)button(a,11,78+i*32,146,29,tools[i],i==active);
+    // Right inspector and object hierarchy remain visible without blocking the viewport.
+    uiRect(a,836,48,158,322,{.035f,.05f,.07f,.78f});drawText(a,847,57,"INSPECTOR",.9f,{.28f,.88f,1,1});
     if(!a->objects.empty()){
-        Object&o=a->objects[a->selected];drawText(a,846,84,objectKindName(o.kind),1.0f,{.91f,.94f,.98f,1});
-        drawText(a,846,105,a->mode==0?"POSICION":a->mode==1?"ROTACION":"ESCALA",.9f,{.68f,.79f,.89f,1});
-        float vals[3]={a->mode==0?o.pos.x:a->mode==1?o.rot.x:o.scale.x,a->mode==0?o.pos.y:a->mode==1?o.rot.y:o.scale.y,a->mode==0?o.pos.z:a->mode==1?o.rot.z:o.scale.z};
-        const char*axes[]={"X","Y","Z"};
-        for(int i=0;i<3;i++){float y=129+i*52;drawText(a,836,y+10,axes[i],1.0f,{.82f,.89f,.96f,1});button(a,862,y,36,30,"-");char v[20];std::snprintf(v,sizeof(v),"%.1f",vals[i]);drawText(a,903,y+10,v,.9f,{.73f,.83f,.92f,1});button(a,950,y,36,30,"+");}
-        drawText(a,846,299,"JERARQUIA",.95f,{.24f,.86f,1,1});
-        for(int i=0;i<std::min(2,(int)a->objects.size());i++){char row[24];std::snprintf(row,sizeof(row),"%02d %s",i+1,objectKindName(a->objects[i].kind));button(a,846,317+i*24,140,22,row,i==a->selected);}
+        Object&o=a->objects[a->selected];drawText(a,847,82,objectKindName(o.kind),.85f,{.93f,.96f,1,1});
+        drawText(a,847,102,a->mode==0?"POSICION":a->mode==1?"ROTACION":"ESCALA",.72f,{.72f,.82f,.92f,1});
+        float vals[3]={a->mode==0?o.pos.x:a->mode==1?o.rot.x:o.scale.x,a->mode==0?o.pos.y:a->mode==1?o.rot.y:o.scale.y,a->mode==0?o.pos.z:a->mode==1?o.rot.z:o.scale.z};const char*axes[]={"X","Y","Z"};
+        for(int i=0;i<3;i++){float y=125+i*48;drawText(a,847,y+9,axes[i],.9f,{.85f,.91f,.98f,1});button(a,868,y,30,28,"-");char v[20];std::snprintf(v,sizeof(v),"%.1f",vals[i]);drawText(a,905,y+9,v,.76f,{.84f,.9f,.98f,1});button(a,953,y,30,28,"+");}
+        drawText(a,847,277,"JERARQUIA",.8f,{.28f,.88f,1,1});
+        for(int i=0;i<std::min(3,(int)a->objects.size());i++){char row[22];std::snprintf(row,sizeof(row),"%02d %s",i+1,objectKindName(a->objects[i].kind));button(a,847,296+i*22,140,20,row,i==a->selected);}
     }
-    uiRect(a,0,376,1000,64,{.045f,.065f,.09f,1});drawText(a,15,395,"TALLER 3D",1.15f,{.24f,.86f,1,1});drawText(a,264,395,"ARRASTRA PARA ORBITAR  |  PINZA PARA ACERCAR / ALEJAR",.95f,{.78f,.85f,.92f,1});
+    // Lower tool shelf mirrors the reference editor's always-visible transform modes.
+    uiRect(a,0,376,1000,64,{.025f,.035f,.05f,.82f});button(a,160,385,128,40,"MOVER",a->mode==0);button(a,296,385,128,40,"GIRAR",a->mode==1);button(a,432,385,128,40,"ESCALA",a->mode==2);button(a,650,385,138,40,"GUARDAR");button(a,800,385,180,40,"ELIMINAR");
     drawGizmo(a);uiVerts.insert(uiVerts.end(),textVerts.begin(),textVerts.end());flushUI(a);glDisable(GL_BLEND);glEnable(GL_DEPTH_TEST);glEnable(GL_CULL_FACE);
 }
 static void draw(App*a){if(a->display==EGL_NO_DISPLAY)return;drawWorld(a);drawUI(a);eglSwapBuffers(a->display,a->surface);}
 static int hitButton(float x,float y){
-    if(x>=10&&x<158&&y>=79&&y<367){int i=int((y-79)/32);if(i>=0&&i<9)return i;}
-    if(x>=858&&x<990&&y>=129&&y<285){int row=std::min(2,int((y-129)/52));if(x<902)return 20+row*2;if(x>=944)return 21+row*2;}
-    if(x>=846&&x<990&&y>=317&&y<366)return 30+int((y-317)/24);
+    if(x>=483&&x<581&&y<42)return 0;
+    if(x>=10&&x<158&&y>=78&&y<366){int i=int((y-78)/32);if(i>=0&&i<9)return i;}
+    if(x>=858&&x<990&&y>=125&&y<269){int row=std::min(2,int((y-125)/48));if(x<900)return 20+row*2;if(x>=944)return 21+row*2;}
+    if(x>=846&&x<990&&y>=296&&y<362)return 30+int((y-296)/22);
+    if(y>=385&&y<425){if(x>=160&&x<288)return 1;if(x>=296&&x<424)return 2;if(x>=432&&x<560)return 3;if(x>=650&&x<788)return 7;if(x>=800&&x<980)return 8;}
     return -1;
 }
 static float distanceToSegment(float x,float y,int i);
@@ -144,7 +150,7 @@ static void loadScene(App*a){
         if(!overlap)continue;V3 original=loaded[i].pos;const float offsets[]={2.2f,-2.2f,4.4f,-4.4f,6.6f,-6.6f,8.8f,-8.8f};
         for(float off:offsets){V3 candidate=original;candidate.x+=off;bool clear=true;for(size_t j=0;j<i;j++){V3 d=sub(candidate,loaded[j].pos);if(dot(d,d)<3.24f){clear=false;break;}}if(clear){loaded[i].pos=candidate;migrated=true;break;}}
     }
-    a->objects=std::move(loaded);a->selected=std::clamp(sel,0,int(a->objects.size())-1);a->mode=std::clamp(mode,0,2);a->tool=a->mode+1;if(migrated)saveScene(a);
+    if(a->dist<7.0f)a->dist=8.2f;a->objects=std::move(loaded);a->selected=std::clamp(sel,0,int(a->objects.size())-1);a->mode=std::clamp(mode,0,2);a->tool=a->mode+1;if(migrated)saveScene(a);
 }
 static void addObject(App*a,int kind){Object o;o.kind=kind;o.mesh=kind==0?cubeMesh():kind==1?sphereMesh():cylinderMesh();static V4 colors[]={{.72f,.78f,.86f,1},{.96f,.52f,.25f,1},{.38f,.78f,.58f,1},{.68f,.48f,.92f,1},{.95f,.78f,.30f,1}};o.color=colors[a->objects.size()%5];if(!a->objects.empty())o.pos=a->objects[a->selected].pos;o.pos.x+=(a->objects.size()%2?2.1f:-2.1f);a->objects.push_back(o);a->selected=int(a->objects.size())-1;}
 static float distanceToSegment(float x,float y,int i){float dx=endX[i]-axisX[i],dy=endY[i]-axisY[i],den=dx*dx+dy*dy,t=den>0?std::clamp(((x-axisX[i])*dx+(y-axisY[i])*dy)/den,0.f,1.f):0.f;return std::hypot(x-axisX[i]-t*dx,y-axisY[i]-t*dy);}
@@ -159,7 +165,7 @@ static int32_t input(android_app*app,AInputEvent*event){
         else if(b>=30&&!a->objects.empty()){int idx=b-30;if(idx<(int)a->objects.size())a->selected=idx;}
         else if(b>=20&&b<26&&!a->objects.empty()){int axis=(b-20)/2,dir=((b-20)%2==0)?-1:1;Object&o=a->objects[a->selected];if(a->mode==0){float*p=axis==0?&o.pos.x:axis==1?&o.pos.y:&o.pos.z;*p+=dir*.25f;}else if(a->mode==1){float*p=axis==0?&o.rot.x:axis==1?&o.rot.y:&o.rot.z;*p+=dir*PI/12;}else{float*p=axis==0?&o.scale.x:axis==1?&o.scale.y:&o.scale.z;*p=std::clamp(*p*(dir>0?1.15f:.87f),.15f,4.f);}}
         return 1;}
-        if(x>162&&x<836&&y>45&&y<375){a->touchStartX=x;a->touchStartY=y;a->tapCandidate=true;float best=100;for(int i=0;i<3;i++){float d=gizmoDistance(a,x,y,i);if(d<best){best=d;a->axisDrag=i;}}if(best<32){a->gizmoDrag=true;}else{a->dragging=true;a->axisDrag=-1;}a->lastX=x;a->lastY=y;return 1;}return 0;
+        if(x>162&&x<836&&y>45&&y<375){a->touchStartX=x;a->touchStartY=y;a->tapCandidate=true;float best=100;for(int i=0;i<3;i++){float d=gizmoDistance(a,x,y,i);if(d<best){best=d;a->axisDrag=i;}}if(best<48){a->gizmoDrag=true;}else{a->dragging=true;a->axisDrag=-1;}a->lastX=x;a->lastY=y;return 1;}return 0;
     }
     if(masked==AMOTION_EVENT_ACTION_POINTER_DOWN&&count>=2){float x0,y0,x1,y1;xy(0,x0,y0);xy(1,x1,y1);if(x0<162||x0>836||x1<162||x1>836||y0<45||y0>375||y1<45||y1>375)return 0;a->pinchDistance=std::hypot(x1-x0,y1-y0);a->pinching=true;a->tapCandidate=false;a->dragging=false;a->gizmoDrag=false;return 1;}
     if(masked==AMOTION_EVENT_ACTION_MOVE){
