@@ -26,13 +26,13 @@ jobs:
         run: curl -L --fail https://github.com/defold/defold/releases/latest/download/bob.jar -o bob.jar
       - name: Build and bundle APK
         run: |
-          java -jar bob.jar --root . --platform arm64-android --bundle-format apk --variant debug --bundle-output build/apk --archive build bundle
-          find build -name '*.apk' -print
+          java -jar bob.jar --root . --platform arm64-android --bundle-format apk --variant debug --bundle-output dist/apk --archive build bundle
+          find dist -name '*.apk' -print
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Modela3D-Lua-APK
-          path: build/**/*.apk
+          path: dist/**/*.apk
           if-no-files-found: error
       - name: Publish APK download
         uses: softprops/action-gh-release@v2
@@ -40,6 +40,6 @@ jobs:
           tag_name: apk-latest
           name: Modela3D Lua - APK reciente
           body: APK debug generado automáticamente desde el proyecto Lua.
-          files: build/**/*.apk
+          files: dist/**/*.apk
           overwrite_files: true
           make_latest: true
