@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(modela3d LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_library(modela3d SHARED main.cpp ${CMAKE_ANDROID_NDK}/sources/android/native_app_glue/android_native_app_glue.c)
+target_include_directories(modela3d PRIVATE ${CMAKE_ANDROID_NDK}/sources/android/native_app_glue)
+target_compile_options(modela3d PRIVATE -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers)
+target_link_libraries(modela3d android log EGL GLESv3)
