@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p dist/lib/arm64-v8a
           
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" link -o dist-unsigned.apk --manifest app/src/main/AndroidManifest.xml -I "$ANDROID_HOME/platforms/android-35/android.jar" --min-sdk-version 23 --target-sdk-version 28 --version-code 4 --version-name 0.4.0
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" link -o dist-unsigned.apk --manifest app/src/main/AndroidManifest.xml -I "$ANDROID_HOME/platforms/android-35/android.jar" --min-sdk-version 23 --target-sdk-version 28 --version-code 5 --version-name 0.5.0
           (cd dist && zip -q -r ../dist-unsigned.apk lib)
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 dist-unsigned.apk dist-aligned.apk
           keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Android,C=US'
@@ -63,18 +63,21 @@ jobs:
             sleep 8
             adb logcat -d -s AndroidRuntime:E DEBUG:E Modela3D:E
             test -n "$(adb shell pidof com.blopex.modela3d)" || (adb logcat -d -s AndroidRuntime:E DEBUG:E; exit 1)
+            adb exec-out screencap -p > dist/hud-preview.png
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Modela3D-Cpp-APK
-          path: dist/Modela3D.apk
+          path: |
+            dist/Modela3D.apk
+            dist/hud-preview.png
           if-no-files-found: error
       - name: Publish APK download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest
           name: Modela3D C++ - APK reciente
-          body: Aplicación nativa C++ / OpenGL ES. Arranque verificado en emulador Android.
+          body: Aplicación nativa C++ / OpenGL ES. HUD y controles táctiles actualizados; arranque verificado en emulador Android.
           files: dist/Modela3D.apk
           overwrite_files: true
           make_latest: true
